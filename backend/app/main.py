@@ -5,6 +5,7 @@ from app.core.database import Base, engine
 from app.models import user as user_model
 from app.routes.auth import router as auth_router
 from app.routes.users import router as users_router
+from app.routes.categories import router as categories_router
 
 
 @asynccontextmanager
@@ -18,6 +19,7 @@ app = FastAPI(title="ShopManager", version="1.0.0", lifespan=lifespan)
 
 app.include_router(auth_router)
 app.include_router(users_router)
+app.include_router(categories_router)
 
 
 @app.get("/health")
