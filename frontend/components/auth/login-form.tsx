@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   Store,
   User,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 
 export default function LoginForm() {
+  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -26,13 +28,33 @@ export default function LoginForm() {
     setError("");
     setIsLoading(true);
 
-    // Simulation temporaire en attendant le backend FastAPI.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const result: unknown = await response.json();
 
-    setIsLoading(false);
-    setError(
-      "Le service d'authentification n'est pas encore connecté. Réessayez après l'intégration du backend.",
-    );
+      if (!response.ok) {
+        const detail =
+          typeof result === "object" &&
+          result !== null &&
+          "detail" in result &&
+          typeof result.detail === "string"
+            ? result.detail
+            : "La connexion a échoué. Vérifiez vos identifiants.";
+        setError(detail);
+        return;
+      }
+
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Impossible de joindre le service de connexion.");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (

@@ -1,5 +1,17 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Connexion au backend
+
+Configurez l’URL interne du backend FastAPI avec `BACKEND_API_URL`. Par défaut, le frontend utilise `http://127.0.0.1:8000`.
+
+```bash
+cp .env.example .env.local
+```
+
+Le formulaire appelle les routes Next.js `/api/auth/login`, `/api/auth/me` et `/api/auth/logout`. Le JWT retourné par FastAPI est conservé dans un cookie `HttpOnly` et n’est pas accessible au JavaScript du navigateur. Les pages du tableau de bord vérifient la session via `/auth/me` avant de s’afficher.
+
+Les autres écrans et chiffres du tableau de bord restent en mode démonstration tant que leurs routes métier ne sont pas intégrées.
+
 ## Getting Started
 
 First, run the development server:
