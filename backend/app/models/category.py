@@ -1,10 +1,14 @@
-from sqlalchemy import func, String, DateTime
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import String,DateTime
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
 from datetime import datetime, timezone
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.models.product import Product
 
 class Category(Base):
     __tablename__="categories"
@@ -17,3 +21,6 @@ class Category(Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
+
+    #Relation avec la table Produit
+    products: Mapped[list["Product"]] = relationship(back_populates="category")
