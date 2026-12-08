@@ -1,14 +1,22 @@
 "use client";
 
-import { Bell, ChevronDown, Menu, Search, UserCircle } from "lucide-react";
+import { Bell, LogOut, Menu, Search, UserCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { navigationItems } from "@/lib/constants/navigation";
+import type { AuthUser } from "@/lib/auth";
+import { roleLabels } from "@/lib/auth";
 
 interface HeaderProps {
+  currentUser: AuthUser;
   onMenuClick: () => void;
+  onLogout: () => void;
 }
 
-export default function Header({ onMenuClick }: HeaderProps) {
+export default function Header({
+  currentUser,
+  onMenuClick,
+  onLogout,
+}: HeaderProps) {
   const pathname = usePathname();
 
   // Recherche de la rubrique correspondant à l'URL actuelle
@@ -62,20 +70,30 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
         <div className="hidden h-9 w-px bg-slate-200 sm:block" />
 
-        <button type="button" className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700">
             <UserCircle size={25} />
           </div>
 
           <div className="hidden text-left sm:block">
             <p className="text-sm font-semibold text-slate-800">
-              Administrateur
+              {currentUser.full_name}
             </p>
-            <p className="text-xs text-slate-500">Administration</p>
+            <p className="text-xs text-slate-500">
+              {roleLabels[currentUser.role]}
+            </p>
           </div>
 
-          <ChevronDown size={17} className="hidden text-slate-500 sm:block" />
-        </button>
+          <button
+            type="button"
+            onClick={onLogout}
+            aria-label="Se déconnecter"
+            title="Se déconnecter"
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-red-600"
+          >
+            <LogOut size={19} />
+          </button>
+        </div>
       </div>
     </header>
   );

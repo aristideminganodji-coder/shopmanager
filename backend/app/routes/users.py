@@ -14,6 +14,18 @@ router = APIRouter(prefix="/users", tags=["users"])
 owner_only = require_roles(UserRole.PROPRIETAIRE)
 
 
+def _has_other_active_owner(db: Session, user: User) -> bool:
+    return db.scalar(
+        select(User.id)
+        .where(
+            User.role == UserRole.PROPRIETAIRE,
+            User.is_active.is_(True),
+            User.id != user.id,
+        )
+        .limit(1)
+    ) is not None
+
+
 @router.get("", response_model=list[UserOut], dependencies=[Depends(owner_only)])
 def list_users(db: Session = Depends(get_db)) -> list[User]:
     return list(db.scalars(select(User).order_by(User.username)))
@@ -46,6 +58,19 @@ def update_user(user_id: int, payload: UserUpdate, db: Session = Depends(get_db)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur n'existe pas")
 
+    next_role = payload.role if payload.role is not None else user.role
+    next_is_active = payload.is_active if payload.is_active is not None else user.is_active
+    if (
+        user.role == UserRole.PROPRIETAIRE
+        and user.is_active
+        and (next_role != UserRole.PROPRIETAIRE or not next_is_active)
+        and not _has_other_active_owner(db, user)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Le dernier propriétaire actif ne peut pas être désactivé ou rétrogradé",
+        )
+
     if payload.username is not None:
         existing = db.scalar(select(User).where(User.username == payload.username, User.id != user_id))
         if existing is not None:
@@ -76,5 +101,14 @@ def delete_user(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable")
     if user.id == current_user.id:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Vous ne pouvez pas supprimer votre propre compte")
-    db.delete(user)
+    if (
+        user.role == UserRole.PROPRIETAIRE
+        and user.is_active
+        and not _has_other_active_owner(db, user)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Le dernier propriétaire actif ne peut pas être désactivé",
+        )
+    user.is_active = False
     db.commit()
