@@ -20,7 +20,6 @@ htmlcov/
 *.db-shm
 *.sqlite 
 *.sqlite3 
-backend/storage/database/*.db*
 
 #IDE / OS
 .vscode/
