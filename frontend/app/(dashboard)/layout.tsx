@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
 import { isAuthUser, type AuthUser } from "@/lib/auth";
+import { SuppliersProvider } from "@/contexts/suppliers-context";
 
 export default function DashboardLayout({
   children,
@@ -35,7 +36,9 @@ export default function DashboardLayout({
           return;
         }
         if (!response.ok) {
-          throw new Error("Le service backend est temporairement indisponible.");
+          throw new Error(
+            "Le service backend est temporairement indisponible.",
+          );
         }
 
         const currentUser: unknown = await response.json();
@@ -115,7 +118,8 @@ export default function DashboardLayout({
                 {sessionError}
               </p>
             ) : null}
-            {children}
+
+            <SuppliersProvider>{children}</SuppliersProvider>
           </main>
         </div>
       </div>
